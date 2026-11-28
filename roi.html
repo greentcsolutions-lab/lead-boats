@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROI Calculator — Lead Boats</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#071525;--surface:#122a4a;--border:#1e3a5f;--text:#f1f5f9;--muted:#94a3b8;--accent:#FF7A45;--accent-hover:#e86530;--green:#22c55e}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 12px}
+.wrap{max-width:920px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.panel{padding:28px 24px 32px}
+.panel-left{border-right:1px solid var(--border)}
+h2{font-size:1.1rem;font-weight:700;margin-bottom:22px}
+.field{margin-bottom:26px}
+.field-label{display:flex;justify-content:space-between;align-items:center;font-size:.88rem;color:var(--muted);margin-bottom:10px}
+.field-value{font-weight:700;color:var(--text)}
+.field-value input{width:88px;text-align:right;border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;font-size:.95rem;font-weight:700;font-family:inherit;color:var(--text);background:var(--bg)}
+input[type="range"]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:var(--border);outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer}
+.ticks{display:flex;justify-content:space-between;margin-top:8px;font-size:.72rem;color:var(--muted)}
+.assumptions{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:.8rem;color:var(--muted)}
+.assumptions strong{display:block;color:var(--text);margin-bottom:4px}
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat-label{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.stat-value{font-size:1.5rem;font-weight:800}
+.stat-value.green{color:var(--green)}
+.revenue-block{border-top:1px solid var(--border);padding-top:16px;margin-bottom:18px}
+.revenue-row{display:flex;justify-content:space-between;margin-bottom:10px}
+.revenue-row .label{font-size:.88rem;color:var(--muted)}
+.revenue-row .value{font-weight:600}
+.revenue-row.big .value{font-size:1.65rem;font-weight:800}
+.revenue-row.roi .value{color:var(--green);font-weight:700}
+.cta{display:block;width:100%;text-align:center;background:var(--accent);color:#fff;font-weight:700;padding:14px;border-radius:10px;text-decoration:none}
+@media(max-width:700px){.wrap{grid-template-columns:1fr}.panel-left{border-right:none;border-bottom:1px solid var(--border)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="panel panel-left">
+<h2>Your numbers</h2>
+<div class="field"><div class="field-label"><span>Contacts per month</span><span class="field-value" id="contactsDisplay">1,000/mo</span></div>
+<input type="range" id="contacts" min="0" max="4" step="1" value="0">
+<div class="ticks"><span>1k</span><span>2k</span><span>3k</span><span>5k</span><span>10k</span></div></div>
+<div class="field"><div class="field-label"><span>Average client LTV</span><span class="field-value">$ <input type="number" id="ltvInput" value="10000" min="5000" max="250000" step="1000"></span></div>
+<input type="range" id="ltv" min="5000" max="250000" step="1000" value="10000">
+<div class="ticks"><span>$5,000</span><span>$250,000</span></div></div>
+<div class="field"><div class="field-label"><span>Close rate from meetings</span><span class="field-value"><input type="number" id="closeInput" value="20" min="5" max="50"> %</span></div>
+<input type="range" id="close" min="5" max="50" step="1" value="20">
+<div class="ticks"><span>5</span><span>50</span></div></div>
+<div class="assumptions"><strong>Conservative assumptions</strong>2% reply · 50% positive · 40% book · 4 meetings per 1,000 contacts</div>
+</div>
+<div class="panel">
+<h2>Projected monthly results</h2>
+<div class="results-grid">
+<div class="stat"><div class="stat-label">Total Replies</div><div class="stat-value" id="totalReplies">0</div></div>
+<div class="stat"><div class="stat-label">Positive replies (leads)</div><div class="stat-value green" id="positiveReplies">0</div></div>
+<div class="stat"><div class="stat-label">Meetings booked</div><div class="stat-value" id="meetings">0</div></div>
+<div class="stat"><div class="stat-label">Deals closed</div><div class="stat-value" id="deals">0</div></div>
+</div>
+<div class="revenue-block">
+<div class="revenue-row big"><span class="label">Projected revenue</span><span class="value" id="revenue">$0</span></div>
+<div class="revenue-row"><span class="label">Tech fee ($620 / 1k contacts)</span><span class="value" id="techFee">$0</span></div>
+<div class="revenue-row"><span class="label">Meeting fees ($200 ea)</span><span class="value" id="meetingFees">$0</span></div>
+<div class="revenue-row"><span class="label">Total cost</span><span class="value" id="totalCost">$0</span></div>
+<div class="revenue-row roi"><span class="label">ROI</span><span class="value" id="roi">—</span></div>
+</div>
+<a class="cta" href="https://calendly.com/christopherngreen23/consultation-with-chris-green" target="_blank">Book a Strategy Call</a>
+</div></div>
+<script>
+const REPLY_RATE=0.02,POSITIVE_RATE=0.50,MEETING_RATE=0.40,TECH_FEE_PER_1K=620,COST_PER_MEETING=200;
+const CONTACT_STEPS=[1000,2000,3000,5000,10000];
+const contactsSlider=document.getElementById('contacts');
+const ltvSlider=document.getElementById('ltv');
+const ltvInput=document.getElementById('ltvInput');
+const closeSlider=document.getElementById('close');
+const closeInput=document.getElementById('closeInput');
+function formatNum(n){return Math.round(n).toLocaleString('en-US')}
+function formatMoney(n){return '$'+Math.round(n).toLocaleString('en-US')}
+function calc(){
+  const contacts=CONTACT_STEPS[parseInt(contactsSlider.value,10)];
+  let ltv=parseFloat(ltvInput.value)||5000;ltv=Math.max(5000,Math.min(250000,ltv));
+  let closeRate=parseFloat(closeInput.value)||20;closeRate=Math.max(5,Math.min(50,closeRate))/100;
+  document.getElementById('contactsDisplay').textContent=formatNum(contacts)+'/mo';
+  ltvSlider.value=ltv;ltvInput.value=ltv;
+  closeSlider.value=Math.round(closeRate*100);closeInput.value=Math.round(closeRate*100);
+  const totalReplies=contacts*REPLY_RATE;
+  const positiveReplies=totalReplies*POSITIVE_RATE;
+  const meetings=positiveReplies*MEETING_RATE;
+  const deals=meetings*closeRate;
+  const revenue=deals*ltv;
+  const techFee=(contacts/1000)*TECH_FEE_PER_1K;
+  const meetingFees=meetings*COST_PER_MEETING;
+  const totalCost=techFee+meetingFees;
+  const roi=totalCost>0?((revenue-totalCost)/totalCost)*100:0;
+  document.getElementById('totalReplies').textContent=formatNum(totalReplies);
+  document.getElementById('positiveReplies').textContent=formatNum(positiveReplies);
+  document.getElementById('meetings').textContent=formatNum(meetings);
+  document.getElementById('deals').textContent=formatNum(deals);
+  document.getElementById('revenue').textContent=formatMoney(revenue);
+  document.getElementById('techFee').textContent=formatMoney(techFee)+'/mo';
+  document.getElementById('meetingFees').textContent=formatMoney(meetingFees);
+  document.getElementById('totalCost').textContent=formatMoney(totalCost);
+  document.getElementById('roi').textContent=formatNum(roi)+'%';
+}
+contactsSlider.addEventListener('input',calc);
+ltvSlider.addEventListener('input',()=>{ltvInput.value=ltvSlider.value;calc()});
+ltvInput.addEventListener('input',calc);
+closeSlider.addEventListener('input',()=>{closeInput.value=closeSlider.value;calc()});
+closeInput.addEventListener('input',calc);
+calc();
+</script>
+</body>
+</html>
