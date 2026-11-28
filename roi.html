@@ -47,18 +47,16 @@ input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;hei
 <div class="field"><div class="field-label"><span>Average client LTV</span><span class="field-value">$ <input type="number" id="ltvInput" value="10000" min="5000" max="250000" step="1000"></span></div>
 <input type="range" id="ltv" min="5000" max="250000" step="1000" value="10000">
 <div class="ticks"><span>$5,000</span><span>$250,000</span></div></div>
-<div class="field"><div class="field-label"><span>Close rate from meetings</span><span class="field-value"><input type="number" id="closeInput" value="20" min="5" max="50"> %</span></div>
-<input type="range" id="close" min="5" max="50" step="1" value="20">
+<div class="field"><div class="field-label"><span>Close rate from meetings</span><span class="field-value"><input type="number" id="closeInput" value="6" min="5" max="50"> %</span></div>
+<input type="range" id="close" min="5" max="50" step="1" value="6">
 <div class="ticks"><span>5</span><span>50</span></div></div>
-<div class="assumptions"><strong>Conservative assumptions</strong>2% reply · 50% positive · 40% book · 4 meetings per 1,000 contacts</div>
+<div class="assumptions"><strong>Conservative assumptions</strong>0.11% contact → meeting · ~6% meeting → close (from real campaign data)</div>
 </div>
 <div class="panel">
 <h2>Projected monthly results</h2>
 <div class="results-grid">
-<div class="stat"><div class="stat-label">Total Replies</div><div class="stat-value" id="totalReplies">0</div></div>
-<div class="stat"><div class="stat-label">Positive replies (leads)</div><div class="stat-value green" id="positiveReplies">0</div></div>
 <div class="stat"><div class="stat-label">Meetings booked</div><div class="stat-value" id="meetings">0</div></div>
-<div class="stat"><div class="stat-label">Deals closed</div><div class="stat-value" id="deals">0</div></div>
+<div class="stat"><div class="stat-label">Deals closed</div><div class="stat-value green" id="deals">0</div></div>
 </div>
 <div class="revenue-block">
 <div class="revenue-row big"><span class="label">Projected revenue</span><span class="value" id="revenue">$0</span></div>
@@ -70,7 +68,7 @@ input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;hei
 <a class="cta" href="https://calendly.com/christopherngreen23/consultation-with-chris-green" target="_blank">Book a Strategy Call</a>
 </div></div>
 <script>
-const REPLY_RATE=0.02,POSITIVE_RATE=0.50,MEETING_RATE=0.40,TECH_FEE_PER_1K=620,COST_PER_MEETING=200;
+const MEETING_RATE=0.0011,TECH_FEE_PER_1K=620,COST_PER_MEETING=200;
 const CONTACT_STEPS=[1000,2000,3000,5000,10000];
 const contactsSlider=document.getElementById('contacts');
 const ltvSlider=document.getElementById('ltv');
@@ -82,21 +80,17 @@ function formatMoney(n){return '$'+Math.round(n).toLocaleString('en-US')}
 function calc(){
   const contacts=CONTACT_STEPS[parseInt(contactsSlider.value,10)];
   let ltv=parseFloat(ltvInput.value)||5000;ltv=Math.max(5000,Math.min(250000,ltv));
-  let closeRate=parseFloat(closeInput.value)||20;closeRate=Math.max(5,Math.min(50,closeRate))/100;
+  let closeRate=parseFloat(closeInput.value)||6;closeRate=Math.max(5,Math.min(50,closeRate))/100;
   document.getElementById('contactsDisplay').textContent=formatNum(contacts)+'/mo';
   ltvSlider.value=ltv;ltvInput.value=ltv;
   closeSlider.value=Math.round(closeRate*100);closeInput.value=Math.round(closeRate*100);
-  const totalReplies=contacts*REPLY_RATE;
-  const positiveReplies=totalReplies*POSITIVE_RATE;
-  const meetings=positiveReplies*MEETING_RATE;
+  const meetings=contacts*MEETING_RATE;
   const deals=meetings*closeRate;
   const revenue=deals*ltv;
   const techFee=(contacts/1000)*TECH_FEE_PER_1K;
   const meetingFees=meetings*COST_PER_MEETING;
   const totalCost=techFee+meetingFees;
   const roi=totalCost>0?((revenue-totalCost)/totalCost)*100:0;
-  document.getElementById('totalReplies').textContent=formatNum(totalReplies);
-  document.getElementById('positiveReplies').textContent=formatNum(positiveReplies);
   document.getElementById('meetings').textContent=formatNum(meetings);
   document.getElementById('deals').textContent=formatNum(deals);
   document.getElementById('revenue').textContent=formatMoney(revenue);
