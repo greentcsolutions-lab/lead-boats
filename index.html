@@ -155,8 +155,8 @@ footer .btn{padding:10px 18px;font-size:.9rem}
 <div class="roi-wrap">
 <div class="roi-panel roi-left">
 <h3 class="roi-h">Your numbers</h3>
-<div class="roi-field"><div class="roi-field-label"><span>Contacts per month</span><span class="roi-field-value" id="contactsDisplay">1,000/mo</span></div>
-<input type="range" id="contacts" min="0" max="4" step="1" value="0">
+<div class="roi-field"><div class="roi-field-label"><span>Emails per day</span><span class="roi-field-value" id="emailsDisplay">1,000/day</span></div>
+<input type="range" id="emails" min="0" max="4" step="1" value="0">
 <div class="roi-ticks"><span>1k</span><span>2k</span><span>3k</span><span>5k</span><span>10k</span></div></div>
 <div class="roi-field"><div class="roi-field-label"><span>Average client LTV</span><span class="roi-field-value">$ <input type="number" id="ltvInput" value="10000" min="5000" max="250000" step="1000"></span></div>
 <input type="range" id="ltv" min="5000" max="250000" step="1000" value="10000">
@@ -164,7 +164,7 @@ footer .btn{padding:10px 18px;font-size:.9rem}
 <div class="roi-field"><div class="roi-field-label"><span>Close rate from meetings</span><span class="roi-field-value"><input type="number" id="closeInput" value="6" min="5" max="50" step="1"> %</span></div>
 <input type="range" id="close" min="5" max="50" step="1" value="6">
 <div class="roi-ticks"><span>5</span><span>50</span></div></div>
-<div class="roi-assumptions"><strong>Conservative assumptions</strong>0.11% contact → meeting · ~6% meeting → close (from real campaign data)</div>
+<div class="roi-assumptions"><strong>Conservative assumptions</strong>0.11% contact → meeting · ~6% meeting → close · 22 sending days/mo (real campaign data)</div>
 </div>
 <div class="roi-panel">
 <h3 class="roi-h">Projected monthly results</h3>
@@ -174,7 +174,7 @@ footer .btn{padding:10px 18px;font-size:.9rem}
 </div>
 <div class="roi-revenue">
 <div class="roi-row big"><span class="label">Projected revenue</span><span class="value" id="revenue">$0</span></div>
-<div class="roi-row"><span class="label">Tech fee ($620 / 1k contacts)</span><span class="value" id="techFee">$0</span></div>
+<div class="roi-row"><span class="label">Tech fee ($620 / 1k emails/day)</span><span class="value" id="techFee">$0</span></div>
 <div class="roi-row"><span class="label">Meeting fees ($200 ea)</span><span class="value" id="meetingFees">$0</span></div>
 <div class="roi-row"><span class="label">Total cost</span><span class="value" id="totalCost">$0</span></div>
 <div class="roi-row roi-pct"><span class="label">ROI</span><span class="value" id="roi">—</span></div>
@@ -233,28 +233,30 @@ footer .btn{padding:10px 18px;font-size:.9rem}
 </div></footer>
 <script>
 (function(){
-  const MEETING_RATE=0.0011; // 0.11% contact → meeting
+  const MEETING_RATE=0.0011;
+  const SENDING_DAYS=22;
   const TECH_FEE_PER_1K=620, COST_PER_MEETING=200;
-  const CONTACT_STEPS=[1000,2000,3000,5000,10000];
-  const contactsSlider=document.getElementById('contacts');
+  const EMAIL_STEPS=[1000,2000,3000,5000,10000];
+  const emailsSlider=document.getElementById('emails');
   const ltvSlider=document.getElementById('ltv');
   const ltvInput=document.getElementById('ltvInput');
   const closeSlider=document.getElementById('close');
   const closeInput=document.getElementById('closeInput');
-  if(!contactsSlider)return;
+  if(!emailsSlider)return;
   function formatNum(n){return Math.round(n).toLocaleString('en-US')}
   function formatMoney(n){return '$'+Math.round(n).toLocaleString('en-US')}
   function calc(){
-    const contacts=CONTACT_STEPS[parseInt(contactsSlider.value,10)];
+    const emailsPerDay=EMAIL_STEPS[parseInt(emailsSlider.value,10)];
+    const contacts=emailsPerDay*SENDING_DAYS;
     let ltv=parseFloat(ltvInput.value)||5000;ltv=Math.max(5000,Math.min(250000,ltv));
     let closeRate=parseFloat(closeInput.value)||6;closeRate=Math.max(5,Math.min(50,closeRate))/100;
-    document.getElementById('contactsDisplay').textContent=formatNum(contacts)+'/mo';
+    document.getElementById('emailsDisplay').textContent=formatNum(emailsPerDay)+'/day';
     ltvSlider.value=ltv;ltvInput.value=ltv;
     closeSlider.value=Math.round(closeRate*100);closeInput.value=Math.round(closeRate*100);
     const meetings=contacts*MEETING_RATE;
     const deals=meetings*closeRate;
     const revenue=deals*ltv;
-    const techFee=(contacts/1000)*TECH_FEE_PER_1K;
+    const techFee=(emailsPerDay/1000)*TECH_FEE_PER_1K;
     const meetingFees=meetings*COST_PER_MEETING;
     const totalCost=techFee+meetingFees;
     const roi=totalCost>0?((revenue-totalCost)/totalCost)*100:0;
@@ -266,7 +268,7 @@ footer .btn{padding:10px 18px;font-size:.9rem}
     document.getElementById('totalCost').textContent=formatMoney(totalCost);
     document.getElementById('roi').textContent=formatNum(roi)+'%';
   }
-  contactsSlider.addEventListener('input',calc);
+  emailsSlider.addEventListener('input',calc);
   ltvSlider.addEventListener('input',()=>{ltvInput.value=ltvSlider.value;calc()});
   ltvInput.addEventListener('input',calc);ltvInput.addEventListener('change',calc);
   closeSlider.addEventListener('input',()=>{closeInput.value=closeSlider.value;calc()});
