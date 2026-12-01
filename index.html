@@ -127,7 +127,7 @@ footer .btn{padding:10px 18px;font-size:.9rem}
 <body>
 <header class="site-header"><div class="w inner"><a href="#" class="brand"><img src="logo.svg" alt="Lead Boats" width="36" height="36"><span>Lead Boats</span></a><a class="btn btn-primary" href="#book"><span class="full">Book a Strategy Call</span><span class="short">Book a Call</span></a></div></header>
 <section class="hero center"><div class="w">
-<div class="eyebrow">For industrial supplies manufacturers & distributors</div>
+<div class="eyebrow">For industrial supplies manufacturers &amp; distributors</div>
 <h1>We'll book 30 qualified sales meetings with buyers in your market in 90 days.</h1>
 <p class="sub">On a performance basis.<br>Not clicks. Not a list of names. Real meetings with people who can buy from you.</p>
 <div class="hero-ctas"><a class="btn btn-primary btn-block" href="#book">Book a Strategy Call</a></div>
@@ -135,7 +135,7 @@ footer .btn{padding:10px 18px;font-size:.9rem}
 </div></section>
 <div class="guarantee-strip"><div class="w inner">
 <span><span class="dot"></span> On a performance basis</span>
-<span><span class="dot"></span> You approve every list & every message</span>
+<span><span class="dot"></span> You approve every list &amp; every message</span>
 </div></div>
 <section class="problems"><div class="w">
 <div class="center"><div class="section-label">The quiet risks</div><h2>The three things hurting industrial suppliers</h2></div>
@@ -168,16 +168,18 @@ footer .btn{padding:10px 18px;font-size:.9rem}
 <div class="roi-field"><div class="roi-field-label"><span>Average client LTV</span><span class="roi-field-value">$ <input type="number" id="ltvInput" value="10000" min="5000" max="250000" step="1000"></span></div>
 <input type="range" id="ltv" min="5000" max="250000" step="1000" value="10000">
 <div class="roi-ticks"><span>$5,000</span><span>$250,000</span></div></div>
-<div class="roi-field"><div class="roi-field-label"><span>Close rate from meetings</span><span class="roi-field-value"><input type="number" id="closeInput" value="6" min="5" max="50" step="1"> %</span></div>
-<input type="range" id="close" min="5" max="50" step="1" value="6">
+<div class="roi-field"><div class="roi-field-label"><span>Close rate from meetings</span><span class="roi-field-value"><input type="number" id="closeInput" value="20" min="5" max="50" step="1"> %</span></div>
+<input type="range" id="close" min="5" max="50" step="1" value="20">
 <div class="roi-ticks"><span>5</span><span>50</span></div></div>
-<div class="roi-assumptions"><strong>Conservative assumptions</strong>0.11% contact → meeting · ~6% meeting → close · 22 sending days/mo (real campaign data)</div>
+<div class="roi-assumptions"><strong>Conservative assumptions</strong>1% reply rate · 5% positive · 40% book a meeting · 22 sending days/mo</div>
 </div>
 <div class="roi-panel">
 <h3 class="roi-h">Projected monthly results</h3>
 <div class="roi-grid">
+<div class="roi-stat"><div class="roi-stat-label">Total Replies</div><div class="roi-stat-value" id="totalReplies">0</div></div>
+<div class="roi-stat"><div class="roi-stat-label">Positive replies (leads)</div><div class="roi-stat-value green" id="positiveReplies">0</div></div>
 <div class="roi-stat"><div class="roi-stat-label">Meetings booked</div><div class="roi-stat-value" id="meetings">0</div></div>
-<div class="roi-stat"><div class="roi-stat-label">Deals closed</div><div class="roi-stat-value green" id="deals">0</div></div>
+<div class="roi-stat"><div class="roi-stat-label">Deals closed</div><div class="roi-stat-value" id="deals">0</div></div>
 </div>
 <div class="roi-revenue">
 <div class="roi-row big"><span class="label">Projected revenue</span><span class="value" id="revenue">$0</span></div>
@@ -264,12 +266,14 @@ footer .btn{padding:10px 18px;font-size:.9rem}
 </div></div></section>
 <footer><div class="w inner">
 <div><div class="brand"><img src="logo.svg" alt="Lead Boats" width="28" height="28"><span>Lead Boats</span></div>
-<div class="tagline">Qualified sales meetings for industrial manufacturers & distributors</div></div>
+<div class="tagline">Qualified sales meetings for industrial manufacturers &amp; distributors</div></div>
 <a class="btn btn-primary" href="#book">Book a Strategy Call</a>
 </div></footer>
 <script>
 (function(){
-  const MEETING_RATE=0.0011;
+  const REPLY_RATE=0.01;
+  const POSITIVE_RATE=0.05;
+  const MEETING_RATE=0.40;
   const SENDING_DAYS=22;
   const TECH_FEE_PER_1K=620, COST_PER_MEETING=200;
   const EMAIL_STEPS=[1000,2000,3000,5000,10000];
@@ -285,17 +289,21 @@ footer .btn{padding:10px 18px;font-size:.9rem}
     const emailsPerDay=EMAIL_STEPS[parseInt(emailsSlider.value,10)];
     const contacts=emailsPerDay*SENDING_DAYS;
     let ltv=parseFloat(ltvInput.value)||5000;ltv=Math.max(5000,Math.min(250000,ltv));
-    let closeRate=parseFloat(closeInput.value)||6;closeRate=Math.max(5,Math.min(50,closeRate))/100;
+    let closeRate=parseFloat(closeInput.value)||20;closeRate=Math.max(5,Math.min(50,closeRate))/100;
     document.getElementById('emailsDisplay').textContent=formatNum(emailsPerDay)+'/day';
     ltvSlider.value=ltv;ltvInput.value=ltv;
     closeSlider.value=Math.round(closeRate*100);closeInput.value=Math.round(closeRate*100);
-    const meetings=contacts*MEETING_RATE;
+    const totalReplies=contacts*REPLY_RATE;
+    const positiveReplies=totalReplies*POSITIVE_RATE;
+    const meetings=positiveReplies*MEETING_RATE;
     const deals=meetings*closeRate;
     const revenue=deals*ltv;
     const techFee=(emailsPerDay/1000)*TECH_FEE_PER_1K;
     const meetingFees=meetings*COST_PER_MEETING;
     const totalCost=techFee+meetingFees;
     const roi=totalCost>0?((revenue-totalCost)/totalCost)*100:0;
+    document.getElementById('totalReplies').textContent=formatNum(totalReplies);
+    document.getElementById('positiveReplies').textContent=formatNum(positiveReplies);
     document.getElementById('meetings').textContent=formatNum(meetings);
     document.getElementById('deals').textContent=formatNum(deals);
     document.getElementById('revenue').textContent=formatMoney(revenue);
