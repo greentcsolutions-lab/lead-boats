@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROI calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--or:#ff7a3d;--or-lt:#ffa56f;--or-hi:#ffd2b3;--tx:#f2f6fb;--mu:#8fa3bd;--ln:rgba(242,246,251,.09);--gr:#2fd27b;--bad:#ff7b7b;--ease:cubic-bezier(.2,.7,.2,1);--font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font-family:var(--font);color:var(--tx);line-height:1.4;-webkit-font-smoothing:antialiased;padding:1rem}
+button,input{font-family:inherit}
+.calc{max-width:62rem;margin:0 auto;border-radius:1.5rem;overflow:hidden;display:grid;grid-template-columns:1fr;
+  background:radial-gradient(40rem 22rem at 85% 0,rgba(255,122,61,.11),transparent 62%),linear-gradient(180deg,#0e2441,#0a1b33);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 2rem 4rem -2rem rgba(0,0,0,.6);animation:rise .8s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(1rem)}to{opacity:1;transform:none}}
+.left,.right{padding:1.4rem}
+.left{display:flex;flex-direction:column;gap:1rem}
+.right{background:rgba(5,12,22,.35);border-top:1px solid var(--ln)}
+@media(min-width:820px){.calc{grid-template-columns:minmax(0,26rem) minmax(0,1fr)}.right{border-top:0;border-left:1px solid var(--ln);padding:1.6rem 1.8rem}}
+
+.group{border-radius:1.25rem;padding:.5rem .5rem .4rem;background:rgba(242,246,251,.03);box-shadow:inset 0 0 0 1px rgba(242,246,251,.07)}
+.group.boost{background:linear-gradient(180deg,rgba(255,122,61,.10),rgba(255,122,61,.02) 60%),rgba(15,39,69,.6);box-shadow:inset 0 0 0 1px rgba(255,122,61,.32)}
+.ghead{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.35rem .7rem}
+.gtitle{font-size:.74rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--mu)}
+.boost .gtitle{color:var(--or-lt)}
+.gnote{font-size:.76rem;color:var(--mu);font-weight:500}
+
+/* sliders */
+.srow{padding:.55rem .7rem .35rem}
+.stop{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+.slabel{font-size:.9rem;font-weight:500;color:var(--mu)}
+.sval{font-size:1.35rem;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.sends{display:flex;justify-content:space-between;font-size:.72rem;color:var(--mu);font-weight:500;margin-top:-.15rem}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:1.7rem;background:transparent;margin:.1rem 0 0;cursor:pointer;display:block;touch-action:pan-y}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:.3rem;border-radius:999px;background:linear-gradient(90deg,#ff7a3d 0,#ffa56f var(--fill,0%),rgba(242,246,251,.15) var(--fill,0%) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:1.5rem;height:1.5rem;border-radius:50%;background:linear-gradient(180deg,#fff,#e9eef5);border:0;margin-top:-.6rem;box-shadow:0 .14rem .45rem rgba(0,0,0,.4),0 0 0 .3rem rgba(255,122,61,0);transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 .14rem .45rem rgba(0,0,0,.4),0 0 0 .3rem rgba(255,122,61,.22)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.08);box-shadow:0 .14rem .45rem rgba(0,0,0,.4),0 0 0 .45rem rgba(255,122,61,.28)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 .14rem .45rem rgba(0,0,0,.4),0 0 0 .3rem rgba(255,165,111,.55)}
+input[type=range]::-moz-range-track{height:.3rem;border-radius:999px;background:rgba(242,246,251,.15)}
+input[type=range]::-moz-range-progress{height:.3rem;border-radius:999px;background:linear-gradient(90deg,#ff7a3d,#ffa56f)}
+input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%;background:#fff;border:0;box-shadow:0 .14rem .45rem rgba(0,0,0,.4)}
+
+/* booster rows */
+.row{position:relative;display:flex;align-items:center;gap:.8rem;padding:.55rem .7rem;border-radius:1rem;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .3s var(--ease)}
+.row:hover{background:rgba(242,246,251,.04)}
+.row+.row::before{content:"";position:absolute;left:3.7rem;right:.7rem;top:0;height:1px;background:var(--ln)}
+.ico{flex:none;width:2.2rem;height:2.2rem;border-radius:.7rem;display:grid;place-items:center;color:var(--or-lt);background:rgba(255,122,61,.14);transition:color .35s var(--ease),background .35s var(--ease)}
+.ico svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.row.off .ico{color:rgba(242,246,251,.42);background:rgba(242,246,251,.06)}
+.txt{flex:1;min-width:0}
+.name{display:block;font-weight:600;font-size:.95rem;letter-spacing:-.01em;transition:color .3s}
+.row.off .name{color:rgba(242,246,251,.65)}
+.ben{display:block;font-size:.8rem;color:var(--mu);font-weight:500}
+.badge{flex:none;font-size:.75rem;font-weight:700;padding:.32rem .55rem;border-radius:999px;color:var(--or-lt);background:rgba(255,122,61,.14);white-space:nowrap;opacity:0;transform:translateX(.5rem) scale(.96);transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.row.on .badge{opacity:1;transform:none}
+.sw{position:relative;flex:none;width:3.1rem;height:1.9rem}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.track{position:absolute;inset:0;border-radius:999px;background:rgba(242,246,251,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.25);transition:box-shadow .3s var(--ease)}
+.track::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#ff9a64,#ff6a2a);opacity:0;transition:opacity .3s var(--ease)}
+.knob{position:absolute;top:.15rem;left:.15rem;width:1.6rem;height:1.6rem;border-radius:50%;background:linear-gradient(180deg,#fff,#eef1f6);box-shadow:0 .14rem .4rem rgba(0,0,0,.34);transition:transform .34s var(--ease)}
+.sw input:checked~.track::after{opacity:1}
+.sw input:checked~.track{box-shadow:0 0 1rem rgba(255,122,61,.3)}
+.sw input:checked~.knob{transform:translateX(1.2rem)}
+.sw input:focus-visible~.track{outline:2px solid var(--or-lt);outline-offset:2px}
+
+/* results */
+.eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--or-lt)}
+.heroN{margin-top:.3rem;font-size:clamp(2.7rem,8vw,4.4rem);font-weight:800;line-height:1;letter-spacing:-.035em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;
+  background:linear-gradient(180deg,#ffe6d3 6%,#ffa56f 50%,#ff7a3d 98%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--or-lt)}
+.heroN small{font-size:.32em;font-weight:600;letter-spacing:0;-webkit-text-fill-color:rgba(242,246,251,.7);color:rgba(242,246,251,.7);margin-left:.4rem}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;margin-top:.7rem;font-size:.85rem;color:var(--mu);font-weight:500}
+.chip{font-weight:700;font-size:.8rem;padding:.3rem .65rem;border-radius:999px;color:var(--gr);background:rgba(47,210,123,.12);transition:color .3s,background .3s}
+.chip.neg{color:var(--bad);background:rgba(255,123,123,.12)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-top:1.1rem}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{padding:.7rem .8rem;border-radius:.9rem;background:rgba(7,16,29,.75);box-shadow:inset 0 0 0 1px rgba(242,246,251,.07)}
+.k{font-size:.74rem;font-weight:500;color:var(--mu)}
+.v{font-size:1.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:.1rem;font-variant-numeric:tabular-nums}
+.v.g{color:var(--gr)}
+.s{font-size:.7rem;color:var(--mu);font-weight:500;margin-top:.1rem;min-height:1em}
+.chart{margin-top:1.1rem;cursor:crosshair}
+#chart{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}
+#chart text{font-family:var(--font);font-variant-numeric:tabular-nums}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s var(--ease) .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fadein{opacity:0;animation:fi .9s var(--ease) .5s forwards}
+@keyframes fi{to{opacity:1}}
+.legend{display:flex;gap:1rem;font-size:.74rem;color:var(--mu);font-weight:500;margin-top:.3rem}
+.legend i{display:inline-block;width:.7rem;height:.18rem;border-radius:2px;margin-right:.4rem;vertical-align:middle;background:var(--or)}
+.legend i.c{background:none;border-top:2px dashed rgba(242,246,251,.55);height:0}
+.scrub{min-height:1.3rem;font-size:.82rem;color:var(--mu);font-weight:500;margin-top:.3rem}
+.scrub b{color:var(--tx)}
+.brk{margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--ln);display:grid;gap:.45rem}
+.br{display:flex;justify-content:space-between;gap:1rem;font-size:.88rem;color:var(--mu);font-weight:500}
+.br b{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+.br.t{color:var(--tx);font-weight:600}
+.cta{display:block;margin-top:1.1rem;text-align:center;text-decoration:none;font-weight:700;font-size:1rem;color:#fff;padding:.95rem 1rem;border-radius:.8rem;background:linear-gradient(180deg,#ff8a50,#ff6a2a);box-shadow:0 .6rem 1.6rem -.5rem rgba(255,122,61,.55),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.cta:hover{transform:translateY(-1px);box-shadow:0 .8rem 2rem -.5rem rgba(255,122,61,.7),inset 0 1px 0 rgba(255,255,255,.25)}
+.cta:focus-visible{outline:2px solid var(--or-hi);outline-offset:3px}
+.foot{margin:.8rem 0 0;font-size:.72rem;line-height:1.45;color:rgba(143,163,189,.85)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}.fadein{opacity:1}}
+</style>
+</head>
+<body>
+<div class="calc" id="calc">
+  <section class="left" aria-label="Your inputs">
+    <div class="group">
+      <div class="ghead"><span class="gtitle">Your numbers</span></div>
+      <div id="sliders"></div>
+    </div>
+    <div class="group boost">
+      <div class="ghead"><span class="gtitle">Campaign boosters</span><span class="gnote">Switch on to compare</span></div>
+      <div id="boosters"></div>
+    </div>
+  </section>
+
+  <section class="right" aria-label="Projected results">
+    <div class="eyebrow">Projected monthly profit</div>
+    <div class="heroN" id="hero" aria-live="polite">$0</div>
+    <div class="sub"><span class="chip" id="roi">0% ROI</span><span id="subtxt"></span></div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Replies</div><div class="v" id="vRep">0</div><div class="s" id="sRep"></div></div>
+      <div class="stat"><div class="k">Leads</div><div class="v g" id="vLead">0</div><div class="s" id="sLead"></div></div>
+      <div class="stat"><div class="k">Meetings</div><div class="v" id="vMeet">0</div><div class="s" id="sMeet"></div></div>
+      <div class="stat"><div class="k">Deals closed</div><div class="v" id="vDeal">0</div><div class="s" id="sDeal"></div></div>
+    </div>
+
+    <div class="chart" id="chartBox"><svg id="chart" viewBox="0 0 480 220" role="img" aria-label="Cumulative revenue versus cost over 12 months"></svg></div>
+    <div class="legend"><span><i></i>Revenue</span><span><i class="c"></i>Cost</span></div>
+    <div class="scrub" id="scrub"></div>
+
+    <div class="brk">
+      <div class="br"><span>Projected revenue</span><b id="bRev"></b></div>
+      <div class="br"><span id="bTechL"></span><b id="bTech"></b></div>
+      <div class="br"><span id="bMeetL"></span><b id="bMeet"></b></div>
+      <div class="br t"><span>Total cost</span><b id="bCost"></b></div>
+    </div>
+
+    <a class="cta" id="cta" target="_blank" rel="noopener"></a>
+    <p class="foot" id="foot"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+  /* ============ EDIT THESE ============ */
+  var CFG = {
+    ctaText: 'Book a Strategy Call',
+    ctaUrl:  '#',            // <- your booking link (Calendly etc.)
+    techPer1k: 620,          // tech fee per 1k emails/day, per month
+    meetingFee: 200,         // fee per meeting booked
+    sendDays: 22,            // sending days per month
+    reply: 0.01,             // base reply rate
+    positive: 0.05,          // share of replies that are positive
+    book: 0.40,              // share of positive replies that book a meeting
+    /* Booster multipliers are PLACEHOLDERS. Replace with lifts you can back up
+       with real campaign data before this goes live. Each applies to ONE funnel step. */
+    boosters: [
+      { key:'reply',    mult:1.30, unit:'replies',  name:'Follow-up sequence',      ben:'More replies from the same list',
+        icon:'<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>' },
+      { key:'positive', mult:1.40, unit:'leads',    name:'Hand-verified niche list', ben:'More replies are real buyers',
+        icon:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>' },
+      { key:'book',     mult:1.25, unit:'meetings', name:'Case study + video offer', ben:'More leads agree to a meeting',
+        icon:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/>' }
+    ]
+  };
+  /* ==================================== */
+
+  var $ = function(id){ return document.getElementById(id); };
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function money(n){ return (n < 0 ? '\u2212' : '') + '$' + Math.round(Math.abs(n)).toLocaleString('en-US'); }
+  function short(n){ return n >= 1e6 ? '$' + (n/1e6).toFixed(1) + 'M' : n >= 1e3 ? '$' + Math.round(n/1e3) + 'k' : '$' + Math.round(n); }
+  function num(n){ return n >= 10 ? Math.round(n).toLocaleString('en-US') : (Math.round(n * 10) / 10).toString(); }
+  function pct(r){ var p = r * 100; return (p >= 10 ? Math.round(p) : Math.round(p * 10) / 10) + '%'; }
+  function nice(v){ var p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p, s = [1,1.5,2,2.5,3,4,5,6,8,10];
+    for (var i = 0; i < s.length; i++) if (f <= s[i]) return s[i] * p; return 10 * p; }
+
+  /* ---------- controls ---------- */
+  var S = [
+    { id:'emails', label:'Emails per day',           min:1000, max:10000,  step:500,  val:1000, fmt:function(v){ return v.toLocaleString('en-US') + '/day'; } },
+    { id:'ltv',    label:'Average client LTV',       min:5000, max:250000, step:1000, val:5000, fmt:money },
+    { id:'close',  label:'Close rate from meetings', min:5,    max:50,     step:1,    val:20,   fmt:function(v){ return v + '%'; } }
+  ];
+  var st = {}, sHTML = '';
+  S.forEach(function(s){
+    st[s.id] = s.val;
+    sHTML += '<div class="srow"><div class="stop"><label class="slabel" for="' + s.id + '">' + s.label + '</label><output class="sval" id="o-' + s.id + '"></output></div>' +
+      '<input type="range" id="' + s.id + '" min="' + s.min + '" max="' + s.max + '" step="' + s.step + '" value="' + s.val + '">' +
+      '<div class="sends"><span>' + s.fmt(s.min).replace('/day','') + '</span><span>' + s.fmt(s.max).replace('/day','') + '</span></div></div>';
+  });
+  $('sliders').innerHTML = sHTML;
+
+  var bHTML = '';
+  CFG.boosters.forEach(function(b, i){
+    st[b.key + 'On'] = false;
+    bHTML += '<label class="row off" data-i="' + i + '"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + b.icon + '</svg></span>' +
+      '<span class="txt"><span class="name">' + b.name + '</span><span class="ben">' + b.ben + '</span></span>' +
+      '<span class="badge">+' + Math.round((b.mult - 1) * 100) + '% ' + b.unit + '</span>' +
+      '<span class="sw"><input type="checkbox" role="switch" aria-label="' + b.name + '"><span class="track"></span><span class="knob"></span></span></label>';
+  });
+  $('boosters').innerHTML = bHTML;
+
+  /* ---------- model ---------- */
+  function calc(){
+    var m = { reply:1, positive:1, book:1 };
+    CFG.boosters.forEach(function(b){ if (st[b.key + 'On']) m[b.key] = b.mult; });
+    var r = {};
+    r.rReply = CFG.reply * m.reply;
+    r.rPos   = Math.min(1, CFG.positive * m.positive);
+    r.rBook  = Math.min(1, CFG.book * m.book);
+    r.rClose = st.close / 100;
+    r.sent   = st.emails * CFG.sendDays;
+    r.replies  = r.sent * r.rReply;
+    r.leads    = r.replies * r.rPos;
+    r.meetings = r.leads * r.rBook;
+    r.deals    = r.meetings * r.rClose;
+    r.rev  = r.deals * st.ltv;
+    r.tech = CFG.techPer1k * st.emails / 1000;
+    r.mfee = r.meetings * CFG.meetingFee;
+    r.cost = r.tech + r.mfee;
+    r.profit = r.rev - r.cost;
+    r.roi = r.cost ? r.profit / r.cost * 100 : 0;
+    return r;
+  }
+
+  /* ---------- hero count-up ---------- */
+  var shown = 0, raf, H = $('hero');
+  function hero(t){
+    cancelAnimationFrame(raf);
+    var f = shown, s = performance.now(), d = reduce ? 0 : 450;
+    (function step(n){
+      var p = d ? Math.min(1, (n - s) / d) : 1, e = 1 - Math.pow(1 - p, 3);
+      shown = f + (t - f) * e;
+      H.innerHTML = money(shown) + '<small>/ month</small>';
+      if (p < 1) raf = requestAnimationFrame(step);
+    })(s);
+  }
+
+  /* ---------- chart: 12-month cumulative revenue vs cost ---------- */
+  var svg = $('chart'), first = true, geo = null;
+  var W = 480, HT = 220, L = 46, R = 12, T = 12, B = 26, M = 12;
+  function chart(r){
+    var mx = nice(Math.max(r.rev, r.cost, 1) * M), iw = W - L - R, ih = HT - T - B;
+    var x = function(i){ return L + iw * i / M; }, y = function(v){ return T + ih * (1 - v / mx); };
+    var g = '<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa56f" stop-opacity=".34"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/></linearGradient>' +
+            '<linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ffc9a3"/></linearGradient></defs>';
+    for (var k = 0; k <= 4; k++){
+      var v = mx * k / 4, yy = Math.round(y(v)) + .5;
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="rgba(242,246,251,' + (k ? .07 : .2) + ')"/>' +
+           '<text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end" fill="#8fa3bd" font-size="12">' + short(v) + '</text>';
+    }
+    for (var i = 0; i <= M; i += 3)
+      g += '<text x="' + x(i) + '" y="' + (HT - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === M ? 'end' : 'middle') + '" fill="#8fa3bd" font-size="12">' + (i ? 'Mo ' + i : 'Start') + '</text>';
+    var yr = y(r.rev * M), yc = y(r.cost * M), y0 = y(0);
+    g += '<path class="' + (first ? 'fadein' : '') + '" d="M' + x(0) + ',' + y0 + 'L' + x(M) + ',' + yr + 'L' + x(M) + ',' + y0 + 'Z" fill="url(#ga)"/>' +
+         '<path d="M' + x(0) + ',' + y0 + 'L' + x(M) + ',' + yc + '" stroke="rgba(242,246,251,.55)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/>' +
+         '<path ' + (first ? 'class="draw" pathLength="1" ' : '') + 'd="M' + x(0) + ',' + y0 + 'L' + x(M) + ',' + yr + '" stroke="url(#gl)" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+         '<circle cx="' + x(M) + '" cy="' + yr + '" r="5" fill="#ffd2b3" stroke="#0a1b33" stroke-width="2"/>' +
+         '<circle cx="' + x(M) + '" cy="' + yc + '" r="4" fill="#cfd8e4" stroke="#0a1b33" stroke-width="2"/>';
+    var up = r.rev >= r.cost;
+    g += '<text x="' + (x(M) - 10) + '" y="' + (yr + (up ? -10 : 20)) + '" text-anchor="end" fill="#ffd2b3" font-size="13" font-weight="700">' + short(r.rev * M) + '</text>' +
+         '<text x="' + (x(M) - 10) + '" y="' + (yc + (up ? 20 : -10)) + '" text-anchor="end" fill="#aebbd0" font-size="13" font-weight="600">' + short(r.cost * M) + '</text>';
+    g += '<g id="sg" opacity="0"><line id="sl" y1="' + T + '" y2="' + y0 + '" stroke="rgba(242,246,251,.4)"/><circle id="sr" r="5" fill="#fff" stroke="#0a1b33" stroke-width="2"/><circle id="sc" r="4" fill="#cfd8e4" stroke="#0a1b33" stroke-width="2"/></g>';
+    svg.innerHTML = g;
+    geo = { x:x, y:y, iw:iw, r:r };
+    first = false;
+    scrubReset();
+  }
+  function scrubReset(){
+    if (!geo) return;
+    var sg = $('sg'); if (sg) sg.setAttribute('opacity', 0);
+    $('scrub').innerHTML = '12-month net profit: <b>' + money(geo.r.profit * M) + '</b> \u00b7 drag across the chart to explore';
+  }
+  function scrubAt(ev){
+    if (!geo) return;
+    var b = svg.getBoundingClientRect(), px = (ev.clientX - b.left) / b.width * W;
+    var m = Math.max(0, Math.min(M, Math.round((px - L) / geo.iw * M))), r = geo.r;
+    var X = geo.x(m);
+    $('sl').setAttribute('x1', X); $('sl').setAttribute('x2', X);
+    $('sr').setAttribute('cx', X); $('sr').setAttribute('cy', geo.y(r.rev * m));
+    $('sc').setAttribute('cx', X); $('sc').setAttribute('cy', geo.y(r.cost * m));
+    $('sg').setAttribute('opacity', 1);
+    $('scrub').innerHTML = (m ? 'Month ' + m : 'Start') + ' \u00b7 revenue ' + money(r.rev * m) + ' \u00b7 cost ' + money(r.cost * m) + ' \u00b7 net <b>' + money(r.profit * m) + '</b>';
+  }
+  svg.addEventListener('pointermove', scrubAt);
+  svg.addEventListener('pointerdown', scrubAt);
+  svg.addEventListener('pointerleave', scrubReset);
+
+  /* ---------- render ---------- */
+  function render(){
+    var r = calc();
+    S.forEach(function(s){
+      var el = $(s.id);
+      el.style.setProperty('--fill', ((st[s.id] - s.min) / (s.max - s.min) * 100) + '%');
+      $('o-' + s.id).textContent = s.fmt(st[s.id]);
+    });
+    hero(r.profit);
+    var chip = $('roi'); chip.textContent = Math.round(r.roi).toLocaleString('en-US') + '% ROI'; chip.classList.toggle('neg', r.roi < 0);
+    $('subtxt').textContent = money(r.rev) + ' revenue \u2212 ' + money(r.cost) + ' cost';
+    $('vRep').textContent = num(r.replies);   $('sRep').textContent = pct(r.rReply) + ' of emails';
+    $('vLead').textContent = num(r.leads);    $('sLead').textContent = pct(r.rPos) + ' of replies';
+    $('vMeet').textContent = num(r.meetings); $('sMeet').textContent = pct(r.rBook) + ' of leads';
+    $('vDeal').textContent = num(r.deals);
+    $('sDeal').textContent = r.deals > 0 && r.deals < 1 ? 'about 1 every ' + (Math.round(10 / r.deals) / 10) + ' mo' : pct(r.rClose) + ' of meetings';
+    $('bRev').textContent = money(r.rev);
+    $('bTechL').textContent = 'Tech fee ($' + CFG.techPer1k + ' per 1k emails/day)';
+    $('bTech').textContent = money(r.tech);
+    $('bMeetL').textContent = 'Meeting fees ($' + CFG.meetingFee + ' each)';
+    $('bMeet').textContent = money(r.mfee);
+    $('bCost').textContent = money(r.cost);
+    chart(r);
+    post();
+  }
+
+  S.forEach(function(s){
+    $(s.id).addEventListener('input', function(e){ st[s.id] = +e.target.value; render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.row'), function(row){
+    var b = CFG.boosters[+row.getAttribute('data-i')], inp = row.querySelector('input');
+    inp.addEventListener('change', function(){
+      st[b.key + 'On'] = inp.checked;
+      row.classList.toggle('on', inp.checked); row.classList.toggle('off', !inp.checked);
+      render();
+    });
+  });
+
+  var cta = $('cta'); cta.textContent = CFG.ctaText; cta.href = CFG.ctaUrl;
+  $('foot').textContent = 'Based on conservative assumptions: ' + pct(CFG.reply) + ' reply rate \u00b7 ' + pct(CFG.positive) + ' positive \u00b7 ' + pct(CFG.book) + ' book a meeting \u00b7 ' + CFG.sendDays + ' sending days/mo. Expected values, not guarantees; results vary by niche and offer.';
+
+  /* ---------- iframe auto-height ---------- */
+  function post(){
+    if (window.parent === window) return;
+    window.parent.postMessage({ type:'lb-calc-height', height: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
+  }
+  if (window.ResizeObserver) new ResizeObserver(post).observe(document.body);
+
+  render();
+})();
+</script>
+</body>
+</html>
