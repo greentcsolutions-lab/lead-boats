@@ -8,7 +8,7 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -118,7 +118,7 @@ footer .btn{padding:10px 18px;font-size:.9rem}
   .calendly-inline-widget{height:1150px}
 }
 </style>
-<script>var T=(/theme=([abc])/.exec(location.search)||[0,"a"])[1];document.write('<link rel="stylesheet" href="theme-'+T+'.css">')</script>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 
@@ -348,11 +348,6 @@ footer .btn{padding:10px 18px;font-size:.9rem}
     }
   });
 })();
-</script>
-<nav class="tsw" aria-label="Style preview, delete after choosing"><a href="?theme=a">A</a><a href="?theme=b">B</a><a href="?theme=c">C</a></nav>
-<script>
-document.querySelectorAll('.tsw a').forEach(function(a){if(a.search==='?theme='+T)a.setAttribute('aria-current','true')});
-['hiwFrame','roiFrame'].forEach(function(i){var f=document.getElementById(i);f.src=f.getAttribute('src').split('?')[0]+'?theme='+T});
 </script>
 </body>
 </html>
