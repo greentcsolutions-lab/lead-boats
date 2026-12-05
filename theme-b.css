@@ -1,4 +1,0 @@
-@import url(theme-a.css);
-:root{--r:0px;--btn-r:0px}
-.problems,.cases,section:has(.faq-list){--text:#0b1c33;--muted:#53627c;--surface:#fbf7ee;--border:#d8ccb4;--tan:#8a6a2a;--dot:#2f6fc4;background:#efe6d4;color:var(--text)}
-.problems .p-card:hover,.cases .case-card:hover{border-color:#0b1c33}
