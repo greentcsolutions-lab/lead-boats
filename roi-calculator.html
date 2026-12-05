@@ -185,7 +185,7 @@ input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%
   /* ---------- controls ---------- */
   var S = [
     { id:'emails', label:'Emails per day',           min:1000, max:10000,  step:500,  val:1000, fmt:function(v){ return v.toLocaleString('en-US') + '/day'; } },
-    { id:'ltv',    label:'Average client LTV',       min:5000, max:250000, step:1000, val:5000, fmt:money },
+    { id:'ltv',    label:'Average client LTV',       min:5000, max:100000, step:1000, val:5000, fmt:money },
     { id:'close',  label:'Close rate from meetings', min:5,    max:50,     step:1,    val:20,   fmt:function(v){ return v + '%'; } }
   ];
   var st = {}, sHTML = '';
