@@ -118,6 +118,7 @@ footer .btn{padding:10px 18px;font-size:.9rem}
   .calendly-inline-widget{height:1150px}
 }
 </style>
+<script>var T=(/theme=([abc])/.exec(location.search)||[0,"a"])[1];document.write('<link rel="stylesheet" href="theme-'+T+'.css">')</script>
 </head>
 <body>
 
@@ -129,20 +130,21 @@ footer .btn{padding:10px 18px;font-size:.9rem}
     </a>
     <a class="btn btn-primary" href="#book">
       <span class="full">Book a Strategy Call</span>
-      <span class="short">Book a Call</span>
+      <span class="short">Book a call</span>
     </a>
   </div>
 </header>
 
-<section class="hero center">
+<section class="hero">
+  <svg class="topo" viewBox="0 0 390 780" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><ellipse cx="330" cy="150" rx="56" ry="24"/><ellipse cx="330" cy="150" rx="104" ry="46"/><ellipse cx="330" cy="150" rx="160" ry="70"/><ellipse cx="330" cy="150" rx="222" ry="96"/><path d="M-10 520C60 490 120 548 200 520S330 492 400 530"/><path d="M-10 552C60 522 120 580 200 552S330 524 400 562"/><path d="M-10 586C60 556 120 614 200 586S330 558 400 596"/><path d="M-10 622C60 592 120 650 200 622S330 594 400 632"/></svg>
   <div class="w">
-    <div class="eyebrow reveal">30 Meetings in 90 Days</div>
-    <h1 class="reveal reveal-delay-1">We ship qualified sales calls directly to your calendar. Only pay for meetings held.</h1>
+    <div class="eyebrow reveal"><i></i>30 meetings in 90 days</div>
+    <h1 class="reveal reveal-delay-1">We ship qualified sales calls directly to your calendar. <em>Only pay for meetings held.</em></h1>
     <p class="sub reveal reveal-delay-2">Not clicks. Not a list. Real meetings with people who need your product/service.</p>
-    <div class="hero-ctas reveal reveal-delay-3">
-      <a class="btn btn-primary btn-block" href="#book">Book a Strategy Call</a>
+    <div class="hero-cta reveal reveal-delay-3">
+      <a class="btn btn-primary" href="#book">Book a Strategy Call</a>
+      <a class="hero-link" href="#process">See how it works</a>
     </div>
-    <p class="hero-note reveal reveal-delay-3">We target decision-makers in your market, run outbound campaigns, and put meetings on your calendar.</p>
   </div>
 </section>
 
@@ -346,6 +348,11 @@ footer .btn{padding:10px 18px;font-size:.9rem}
     }
   });
 })();
+</script>
+<nav class="tsw" aria-label="Style preview, delete after choosing"><a href="?theme=a">A</a><a href="?theme=b">B</a><a href="?theme=c">C</a></nav>
+<script>
+document.querySelectorAll('.tsw a').forEach(function(a){if(a.search==='?theme='+T)a.setAttribute('aria-current','true')});
+['hiwFrame','roiFrame'].forEach(function(i){var f=document.getElementById(i);f.src=f.getAttribute('src').split('?')[0]+'?theme='+T});
 </script>
 </body>
 </html>
