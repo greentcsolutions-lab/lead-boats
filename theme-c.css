@@ -1,9 +1,0 @@
-@import url(theme-a.css);
-:root{--r:16px;--btn-r:999px;--bg:#091d3d;--bg-alt:#0c2447;--surface:#10294f;--card:#10294f;--border:#26446f;--ln:#26446f;--tan:#9bb8ee;--dot:#9bb8ee;--contour:rgba(155,184,238,.16);
---topo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='520'%3E%3Cg fill='none' stroke='%239bb8ee' stroke-opacity='.1'%3E%3Cpath d='M0 60Q150 20 300 60T600 60'/%3E%3Cpath d='M0 100Q150 60 300 100T600 100'/%3E%3Cpath d='M0 140Q150 100 300 140T600 140'/%3E%3Cpath d='M0 340Q150 380 300 340T600 340'/%3E%3Cpath d='M0 380Q150 420 300 380T600 380'/%3E%3Cpath d='M0 420Q150 460 300 420T600 420'/%3E%3Cpath d='M0 460Q150 500 300 460T600 460'/%3E%3C/g%3E%3C/svg%3E")}
-body{background:var(--bg) var(--topo)}
-section.hero,.problems,.cases,.mid-cta,.final,.roi-section,.hiw-section,footer{background:none}
-.btn-primary{box-shadow:0 12px 30px -12px rgba(255,127,69,.6)}
-.p-card,.case-card{background:linear-gradient(180deg,rgba(155,184,238,.08),transparent 60%),var(--surface)}
-.p-card:hover,.case-card:hover{border-color:var(--tan);box-shadow:0 18px 40px -24px rgba(155,184,238,.5)}
-section.hero .eyebrow,.section-label{border-radius:999px}
